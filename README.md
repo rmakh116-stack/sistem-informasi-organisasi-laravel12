@@ -24,7 +24,7 @@ Sistem informasi manajemen berbasis web yang terintegrasi untuk mendigitalisasi 
 |----------|-----------|
 | Backend | PHP 8.2+, Laravel 12 |
 | Frontend | Blade, Tailwind CSS |
-| Database | MySQL / SQLite |
+| Database | MySQL |
 | Auth | Laravel Breeze + Spatie Permission |
 | PDF | Barryvdh DomPDF |
 | Excel | Maatwebsite Excel |

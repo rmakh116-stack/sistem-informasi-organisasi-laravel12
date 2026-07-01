@@ -12,7 +12,7 @@ class AdminSeeder extends Seeder
     {
         $email = env('ADMIN_EMAIL', 'admin@example.com');
         $password = env('ADMIN_PASSWORD', 'password');
-
+        //dd
         User::updateOrCreate(
             ['email' => $email], // kunci unik untuk mencegah duplikat
             [

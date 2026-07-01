@@ -318,63 +318,7 @@ class KasController extends Controller
 
     private function buildWhatsAppReportMessage(array $filters = []): string
     {
-        $query = CashTransaction::with(['kategoriKas', 'tipeKas']);
-        $startDate = $filters['start_date'] ?? null;
-        $endDate = $filters['end_date'] ?? null;
-        $type = $filters['type'] ?? null;
-        $kategori = $filters['kategori'] ?? null;
-
-        if ($startDate) {
-            $query->whereDate('tanggal', '>=', $startDate);
-        }
-        if ($endDate) {
-            $query->whereDate('tanggal', '<=', $endDate);
-        }
-        if ($type && $type !== 'all') {
-            $typeName = $type === 'income' ? 'Masuk' : 'Keluar';
-            $query->whereHas('tipeKas', fn ($item) => $item->where('nama_tipe', $typeName));
-        }
-        if ($kategori) {
-            $query->whereHas('kategoriKas', fn ($item) => $item->where('nama_kategori', $kategori));
-        }
-
-        $transactions = $query->get();
-        $income = $transactions
-            ->filter(fn ($item) => optional($item->tipeKas)->nama_tipe === 'Masuk')
-            ->sum('jumlah');
-        $expense = $transactions
-            ->filter(fn ($item) => optional($item->tipeKas)->nama_tipe === 'Keluar')
-            ->sum('jumlah');
-
-        $period = match (true) {
-            (bool) ($startDate && $endDate) => "$startDate s.d. $endDate",
-            (bool) $startDate => "Sejak $startDate",
-            (bool) $endDate => "Sampai $endDate",
-            default => 'Semua periode',
-        };
-
-        $pdfUrl = URL::temporarySignedRoute(
-            'kas.report.pdf',
-            now()->addDays(7),
-            array_filter([
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                'type' => $type,
-                'kategori' => $kategori,
-            ])
-        );
-        $balance = $this->cashBalance->totals()['balance'];
-
-        return "*LAPORAN KEUANGAN KAS*\n"
-            . "_IKS.PI Ranting Dukun_\n\n"
-            . "Periode: $period\n"
-            . "Dicetak: " . now()->format('d-m-Y H:i') . " WIB\n\n"
-            . "Pemasukan: Rp " . number_format($income, 0, ',', '.') . "\n"
-            . "Pengeluaran: Rp " . number_format($expense, 0, ',', '.') . "\n"
-            . "*Total Kas Saat Ini: Rp " . number_format($balance, 0, ',', '.') . "*\n"
-            . "Jumlah Transaksi: " . $transactions->count() . "\n\n"
-            . "Unduh PDF (berlaku 7 hari): $pdfUrl\n\n"
-            . "Laporan ini dibuat otomatis oleh sistem.";
+        return $this->buildWaReportMessage($filters);
     }
 
     private function sendAutomaticWaReport(): ?string
